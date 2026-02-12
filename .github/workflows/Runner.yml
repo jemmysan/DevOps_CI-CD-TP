@@ -1,22 +1,36 @@
 name: Test Runner
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: ["CI - Vérification HTML"]
+    types: [completed]
+    branches: [ "main" ]
+
 jobs:
   test-runner:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: self-hosted
     steps:
-      - name: Verification
-        shell: powershell
-        run: echo "Test de fonctionnement du Runner sur Windows !"
+      - name: Récupération du code
+        uses: actions/checkout@v3
 
-      - name: Tests de commandes système
+      - name: Déploiement sur serveur local
         shell: powershell
         run: |
-          echo "Nom de la machine :"
+          Write-Host "Déploiement en cours..."
+          $destination = "C:\nginx\html\"
+          
+          if (!(Test-Path -Path $destination)) {
+              New-Item -ItemType Directory -Force -Path $destination
+          }
+
+          Remove-Item -Path "$destination\*" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path ".\*" -Destination $destination -Recurse -Force -Exclude ".github", "action-runner"
+          
+          Write-Host "Déploiement terminé avec succès !"
+
+      - name: Informations système
+        shell: powershell
+        run: |
           hostname
-          echo "Utilisateur actuel :"
           whoami
-          echo "Version du système :"
           cmd /c ver

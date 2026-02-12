@@ -1,19 +1,12 @@
-name: CD - Deploiementsur Github Pages
+name: CI - Vérification HTML
 on:
-  workflow_run:
-    workflows: ["CI - Vérification HTML"]
-    types: [completed]
+  push:
     branches: [ "main" ]
-
 jobs:
-  deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+  test-html:
     runs-on: ubuntu-latest
     steps:
-      - name: Récupération du code
-        uses: actions/checkout@v3
-      - name: Déploiement vers GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - uses: actions/checkout@v3
+      - uses: Cyb3r-Jak3/html5validator-action@v7.2.0
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: .
+          root: .
