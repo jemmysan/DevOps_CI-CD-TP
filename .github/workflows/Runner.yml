@@ -4,17 +4,19 @@ on:
     workflows: ["CI - Vérification HTML"]
     types: [completed]
     branches: [ "main" ]
+
 jobs:
   test-runner:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v3
-      - name: Déploiement sur serveur local
+      - name: Deploiement vers Nginx
         shell: powershell
         run: |
-          $destination = "C:\nginx\html\"
-          if (!(Test-Path $destination)) { New-Item -ItemType Directory -Force -Path $destination }
-          Remove-Item -Path "$destination\*" -Recurse -Force -ErrorAction SilentlyContinue
-          Copy-Item -Path ".\*" -Destination $destination -Recurse -Force -Exclude ".github"
-          Write-Host "Déploiement terminé !"
+          $dest = "C:\nginx\html\"
+          if (!(Test-Path $dest)) { New-Item -ItemType Directory -Force -Path $dest }
+          # Nettoyage et copie
+          Remove-Item -Path "$dest\*" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path ".\*" -Destination $dest -Recurse -Force -Exclude ".github"
+          Write-Host "Site déployé sur http://localhost"
